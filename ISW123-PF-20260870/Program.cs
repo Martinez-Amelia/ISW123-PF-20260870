@@ -1,3 +1,5 @@
+using BibliotecaEscolar;
+
 namespace ISW123_PF_20260870
 {
     internal static class Program

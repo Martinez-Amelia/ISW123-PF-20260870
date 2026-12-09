@@ -18,22 +18,22 @@
         private void InitializeComponent()
         {
             grpOperaciones = new GroupBox();
-            lblEstudiantes = new Label();
-            cmbEstudiantes = new ComboBox();
-            lblMateriales = new Label();
-            cmbMateriales = new ComboBox();
-            dtpFecha = new DateTimePicker();
-            lblFecha = new Label();
-            btnPrestar = new Button();
             btnDevolver = new Button();
-            dataGridView1 = new DataGridView();
+            btnPrestar = new Button();
+            lblFecha = new Label();
+            dtpFecha = new DateTimePicker();
+            cmbMateriales = new ComboBox();
+            lblMateriales = new Label();
+            cmbEstudiantes = new ComboBox();
+            lblEstudiantes = new Label();
+            dgvPrestamos = new DataGridView();
             grpAvisos = new GroupBox();
             lstAvisos = new ListBox();
             lblResumen = new Label();
             btnEstudiantes = new Button();
-            btnReportes = new Button();
+            btnReporte = new Button();
             grpOperaciones.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dgvPrestamos).BeginInit();
             grpAvisos.SuspendLayout();
             SuspendLayout();
             // 
@@ -54,46 +54,25 @@
             grpOperaciones.TabStop = false;
             grpOperaciones.Text = "Operaciones de Préstamo y Devolución";
             // 
-            // lblEstudiantes
+            // btnDevolver
             // 
-            lblEstudiantes.AutoSize = true;
-            lblEstudiantes.Location = new Point(6, 38);
-            lblEstudiantes.Name = "lblEstudiantes";
-            lblEstudiantes.Size = new Size(81, 20);
-            lblEstudiantes.TabIndex = 0;
-            lblEstudiantes.Text = "Estudiante:";
+            btnDevolver.Location = new Point(911, 74);
+            btnDevolver.Name = "btnDevolver";
+            btnDevolver.Size = new Size(94, 29);
+            btnDevolver.TabIndex = 5;
+            btnDevolver.Text = "Devolver";
+            btnDevolver.UseVisualStyleBackColor = true;
+            btnDevolver.Click += btnDevolver_Click;
             // 
-            // cmbEstudiantes
+            // btnPrestar
             // 
-            cmbEstudiantes.FormattingEnabled = true;
-            cmbEstudiantes.Location = new Point(6, 73);
-            cmbEstudiantes.Name = "cmbEstudiantes";
-            cmbEstudiantes.Size = new Size(240, 28);
-            cmbEstudiantes.TabIndex = 1;
-            // 
-            // lblMateriales
-            // 
-            lblMateriales.AutoSize = true;
-            lblMateriales.Location = new Point(272, 38);
-            lblMateriales.Name = "lblMateriales";
-            lblMateriales.Size = new Size(67, 20);
-            lblMateriales.TabIndex = 1;
-            lblMateriales.Text = "Material:";
-            // 
-            // cmbMateriales
-            // 
-            cmbMateriales.FormattingEnabled = true;
-            cmbMateriales.Location = new Point(272, 73);
-            cmbMateriales.Name = "cmbMateriales";
-            cmbMateriales.Size = new Size(209, 28);
-            cmbMateriales.TabIndex = 2;
-            // 
-            // dtpFecha
-            // 
-            dtpFecha.Location = new Point(516, 73);
-            dtpFecha.Name = "dtpFecha";
-            dtpFecha.Size = new Size(261, 27);
-            dtpFecha.TabIndex = 3;
+            btnPrestar.Location = new Point(801, 74);
+            btnPrestar.Name = "btnPrestar";
+            btnPrestar.Size = new Size(94, 29);
+            btnPrestar.TabIndex = 4;
+            btnPrestar.Text = "Prestar";
+            btnPrestar.UseVisualStyleBackColor = true;
+            btnPrestar.Click += btnPrestar_Click;
             // 
             // lblFecha
             // 
@@ -104,32 +83,55 @@
             lblFecha.TabIndex = 1;
             lblFecha.Text = "Fecha de Operacion:";
             // 
-            // btnPrestar
+            // dtpFecha
             // 
-            btnPrestar.Location = new Point(801, 74);
-            btnPrestar.Name = "btnPrestar";
-            btnPrestar.Size = new Size(94, 29);
-            btnPrestar.TabIndex = 4;
-            btnPrestar.Text = "Prestar";
-            btnPrestar.UseVisualStyleBackColor = true;
+            dtpFecha.Location = new Point(516, 73);
+            dtpFecha.Name = "dtpFecha";
+            dtpFecha.Size = new Size(261, 27);
+            dtpFecha.TabIndex = 3;
             // 
-            // btnDevolver
+            // cmbMateriales
             // 
-            btnDevolver.Location = new Point(911, 74);
-            btnDevolver.Name = "btnDevolver";
-            btnDevolver.Size = new Size(94, 29);
-            btnDevolver.TabIndex = 5;
-            btnDevolver.Text = "Devolver";
-            btnDevolver.UseVisualStyleBackColor = true;
+            cmbMateriales.FormattingEnabled = true;
+            cmbMateriales.Location = new Point(272, 73);
+            cmbMateriales.Name = "cmbMateriales";
+            cmbMateriales.Size = new Size(209, 28);
+            cmbMateriales.TabIndex = 2;
             // 
-            // dataGridView1
+            // lblMateriales
             // 
-            dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Location = new Point(12, 143);
-            dataGridView1.Name = "dataGridView1";
-            dataGridView1.RowHeadersWidth = 51;
-            dataGridView1.Size = new Size(1020, 158);
-            dataGridView1.TabIndex = 1;
+            lblMateriales.AutoSize = true;
+            lblMateriales.Location = new Point(272, 38);
+            lblMateriales.Name = "lblMateriales";
+            lblMateriales.Size = new Size(67, 20);
+            lblMateriales.TabIndex = 1;
+            lblMateriales.Text = "Material:";
+            // 
+            // cmbEstudiantes
+            // 
+            cmbEstudiantes.FormattingEnabled = true;
+            cmbEstudiantes.Location = new Point(6, 73);
+            cmbEstudiantes.Name = "cmbEstudiantes";
+            cmbEstudiantes.Size = new Size(240, 28);
+            cmbEstudiantes.TabIndex = 1;
+            // 
+            // lblEstudiantes
+            // 
+            lblEstudiantes.AutoSize = true;
+            lblEstudiantes.Location = new Point(6, 38);
+            lblEstudiantes.Name = "lblEstudiantes";
+            lblEstudiantes.Size = new Size(81, 20);
+            lblEstudiantes.TabIndex = 0;
+            lblEstudiantes.Text = "Estudiante:";
+            // 
+            // dgvPrestamos
+            // 
+            dgvPrestamos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvPrestamos.Location = new Point(12, 143);
+            dgvPrestamos.Name = "dgvPrestamos";
+            dgvPrestamos.RowHeadersWidth = 51;
+            dgvPrestamos.Size = new Size(1020, 158);
+            dgvPrestamos.TabIndex = 1;
             // 
             // grpAvisos
             // 
@@ -166,32 +168,34 @@
             btnEstudiantes.TabIndex = 4;
             btnEstudiantes.Text = "Estudiantes";
             btnEstudiantes.UseVisualStyleBackColor = true;
+            btnEstudiantes.Click += btnEstudiantes_Click;
             // 
-            // btnReportes
+            // btnReporte
             // 
-            btnReportes.Location = new Point(911, 413);
-            btnReportes.Name = "btnReportes";
-            btnReportes.Size = new Size(94, 29);
-            btnReportes.TabIndex = 5;
-            btnReportes.Text = "Reporte";
-            btnReportes.UseVisualStyleBackColor = true;
+            btnReporte.Location = new Point(911, 413);
+            btnReporte.Name = "btnReporte";
+            btnReporte.Size = new Size(94, 29);
+            btnReporte.TabIndex = 5;
+            btnReporte.Text = "Reporte";
+            btnReporte.UseVisualStyleBackColor = true;
+            btnReporte.Click += btnReportes_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1044, 450);
-            Controls.Add(btnReportes);
+            Controls.Add(btnReporte);
             Controls.Add(btnEstudiantes);
             Controls.Add(lblResumen);
             Controls.Add(grpAvisos);
-            Controls.Add(dataGridView1);
+            Controls.Add(dgvPrestamos);
             Controls.Add(grpOperaciones);
             Name = "Form1";
             Text = "Form1";
             grpOperaciones.ResumeLayout(false);
             grpOperaciones.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dgvPrestamos).EndInit();
             grpAvisos.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
@@ -208,11 +212,11 @@
         private Button btnDevolver;
         private Button btnPrestar;
         private Label lblFecha;
-        private DataGridView dataGridView1;
+        private DataGridView dgvPrestamos;
         private GroupBox grpAvisos;
         private ListBox lstAvisos;
         private Label lblResumen;
         private Button btnEstudiantes;
-        private Button btnReportes;
+        private Button btnReporte;
     }
 }

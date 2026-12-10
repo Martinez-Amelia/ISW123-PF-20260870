@@ -48,7 +48,7 @@ namespace BibliotecaEscolar
             set
             {
                 if (value < 0)
-                    throw new ArgumentOutOfRangeException("No puede haber ejemplares negativos.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "No puede haber ejemplares negativos.");
                 _disponibles = value;
                 Estado = _disponibles == 0 ? EstadoMaterial.Agotado : EstadoMaterial.Disponible;
             }
@@ -61,10 +61,14 @@ namespace BibliotecaEscolar
             Codigo = codigo;
             Titulo = titulo;
             Categoria = categoria;
+            EjemplaresTotales = disponibles;
             Disponibles = disponibles;
         }
 
         public abstract string Tipo { get; }
+        public int EjemplaresTotales { get; internal set; }
+        public string? Autor { get; internal set; }
+
         public abstract ReglaPrestamo ObtenerRegla();
 
         public bool HayDisponibles() => Estado == EstadoMaterial.Disponible && Disponibles > 0;
@@ -83,8 +87,6 @@ namespace BibliotecaEscolar
 
     public class Libro : Material
     {
-        public string Autor { get; set; }
-
         public Libro(string codigo, string titulo, string autor, string categoria, int disponibles)
             : base(codigo, titulo, categoria, disponibles)
         {

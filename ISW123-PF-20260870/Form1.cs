@@ -1,7 +1,5 @@
-
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -9,15 +7,40 @@ namespace BibliotecaEscolar
 {
     public partial class Form1 : Form
     {
+        private readonly Biblioteca _biblioteca = new Biblioteca();
+        private readonly ReporteService _reporteService = new ReporteService();
+
         public Form1()
         {
-            InitializeComponent(); // Llama al diseñador visual (en Form1.Designer.cs)
+            InitializeComponent();
+            ConfigurarVentana();
+            SuscribirEventos();
+            InicializarDatos();
+            RefrescarPantalla();
+        }
+
+        #region Inicialización y Eventos
+
+        private void ConfigurarVentana()
+        {
             Text = "BiblioUCE — Biblioteca Escolar";
             StartPosition = FormStartPosition.CenterScreen;
+        }
 
-            SuscribirEventos();
-            CargarDatosPrueba();
-            RefrescarPantalla();
+        private void InicializarDatos()
+        {
+            try
+            {
+                if (!PersistenciaJson.IntentarCargar(_biblioteca))
+                {
+                    CargarDatosPrueba();
+                    PersistenciaJson.Guardar(_biblioteca);
+                }
+            }
+            catch
+            {
+                CargarDatosPrueba();
+            }
         }
 
         private void CargarDatosPrueba()
@@ -36,7 +59,6 @@ namespace BibliotecaEscolar
             var mat1 = _biblioteca.Materiales.Todos()[0];
             _biblioteca.RealizarPrestamo(est1, mat1, DateTime.Today.AddDays(-12));
         }
-
 
         private void SuscribirEventos()
         {
@@ -57,10 +79,21 @@ namespace BibliotecaEscolar
             }
         }
 
+        #endregion
+
+        #region Refresco de Interfaz
+
         private void RefrescarPantalla()
         {
             _biblioteca.ActualizarAtrasos(dtpFecha.Value);
 
+            RefrescarCombos();
+            RefrescarTablaPrestamos();
+            RefrescarResumen();
+        }
+
+        private void RefrescarCombos()
+        {
             var estActual = cmbEstudiantes.SelectedItem as Estudiante;
             var matActual = cmbMateriales.SelectedItem as Material;
 
@@ -71,7 +104,10 @@ namespace BibliotecaEscolar
             cmbMateriales.DataSource = null;
             cmbMateriales.DataSource = _biblioteca.Materiales.Todos().ToList();
             if (matActual != null) cmbMateriales.SelectedItem = matActual;
+        }
 
+        private void RefrescarTablaPrestamos()
+        {
             var listaOrdenada = new List<Prestamo>(_biblioteca);
             listaOrdenada.Sort();
 
@@ -88,14 +124,18 @@ namespace BibliotecaEscolar
                     ? p.Multa
                     : _biblioteca.CalcularMulta(p, dtpFecha.Value)).FormatoRD()
             }).ToList();
+        }
+
+        private void RefrescarResumen()
+        {
             int activos = _biblioteca.Count(p => p.Estado != EstadoPrestamo.Devuelto);
             decimal multasPendientes = _biblioteca.Estudiantes.Todos().Sum(x => x.MultaAcumulada);
             lblResumen.Text = $"Préstamos abiertos: {activos} | Total multas acumuladas: {multasPendientes.FormatoRD()}";
         }
 
-        private readonly Biblioteca _biblioteca = new Biblioteca();
-        private readonly ReporteService _reporteService = new ReporteService();
+        #endregion
 
+        #region Acciones de Préstamos y Formularios
 
         private void btnPrestar_Click(object? sender, EventArgs e)
         {
@@ -104,11 +144,13 @@ namespace BibliotecaEscolar
                 if (cmbEstudiantes.SelectedItem is not Estudiante est ||
                     cmbMateriales.SelectedItem is not Material mat)
                 {
-                    MessageBox.Show("Selecciona un estudiante y un material.");
+                    MessageBox.Show("Selecciona un estudiante y un material.", "Selección requerida",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
                 _biblioteca.RealizarPrestamo(est, mat, dtpFecha.Value);
+                GuardarCambiosSeguro();
                 RefrescarPantalla();
             }
             catch (EstudianteConMoraException ex)
@@ -133,7 +175,8 @@ namespace BibliotecaEscolar
         {
             if (dgvPrestamos.CurrentRow == null)
             {
-                MessageBox.Show("Selecciona un préstamo en la tabla.");
+                MessageBox.Show("Selecciona un préstamo en la tabla.", "Selección requerida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -143,11 +186,13 @@ namespace BibliotecaEscolar
 
             if (prestamo.Estado == EstadoPrestamo.Devuelto)
             {
-                MessageBox.Show("Ese préstamo ya fue devuelto.");
+                MessageBox.Show("Ese préstamo ya fue devuelto.", "Aviso",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
             _biblioteca.DevolverPrestamo(prestamo, dtpFecha.Value);
+            GuardarCambiosSeguro();
             RefrescarPantalla();
         }
 
@@ -155,6 +200,7 @@ namespace BibliotecaEscolar
         {
             using var frm = new FormEstudiantes(_biblioteca);
             frm.ShowDialog(this);
+            GuardarCambiosSeguro();
             RefrescarPantalla();
         }
 
@@ -164,6 +210,10 @@ namespace BibliotecaEscolar
             frm.ShowDialog(this);
         }
 
+        #endregion
+
+        #region CRUD Rápido de Estudiantes y Materiales
+
         private void btnAgregarEstudiante_Click(object? sender, EventArgs e)
         {
             string matricula = txtMatricula.Text.Trim();
@@ -172,7 +222,8 @@ namespace BibliotecaEscolar
 
             if (string.IsNullOrWhiteSpace(matricula) || string.IsNullOrWhiteSpace(nombre))
             {
-                MessageBox.Show("Completa al menos la matrícula y el nombre.");
+                MessageBox.Show("Completa al menos la matrícula y el nombre.", "Datos incompletos",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -180,11 +231,10 @@ namespace BibliotecaEscolar
             txtMatricula.Clear();
             txtNombre.Clear();
             txtCurso.Clear();
-            RefrescarEstudiantes();
-        }
 
-        private void RefrescarEstudiantes()
-        {}
+            GuardarCambiosSeguro();
+            RefrescarPantalla();
+        }
 
         private void btnAgregarMaterial_Click(object? sender, EventArgs e)
         {
@@ -194,10 +244,10 @@ namespace BibliotecaEscolar
             string categoria = cmbCategoria.Text.Trim();
             int ejemplares = int.TryParse(numEjemplares.Text.Trim(), out int cant) ? cant : 0;
 
-
             if (string.IsNullOrWhiteSpace(codigo) || string.IsNullOrWhiteSpace(titulo) || ejemplares <= 0)
             {
-                MessageBox.Show("Ingresa código, título y al menos 1 ejemplar.");
+                MessageBox.Show("Ingresa código, título y al menos 1 ejemplar.", "Datos incompletos",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -206,6 +256,8 @@ namespace BibliotecaEscolar
             txtTitulo.Clear();
             txtAutor.Clear();
             numEjemplares.Text = "1";
+
+            GuardarCambiosSeguro();
             RefrescarPantalla();
         }
 
@@ -213,7 +265,16 @@ namespace BibliotecaEscolar
         {
             if (cmbMateriales.SelectedItem is not Material mat)
             {
-                MessageBox.Show("Selecciona un libro o material para eliminar.");
+                MessageBox.Show("Selecciona un libro o material para eliminar.", "Selección requerida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            bool tienePrestamosActivos = _biblioteca.Any(p => p.Material == mat && p.Estado != EstadoPrestamo.Devuelto);
+            if (tienePrestamosActivos)
+            {
+                MessageBox.Show("No se puede eliminar un material que tiene préstamos activos.", "Acción bloqueada",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -229,12 +290,39 @@ namespace BibliotecaEscolar
             try
             {
                 _biblioteca.Materiales.Eliminar(mat);
+                GuardarCambiosSeguro();
                 RefrescarPantalla();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"No se pudo eliminar el material: {ex.Message}");
+                MessageBox.Show($"No se pudo eliminar el material: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        #endregion
+
+        #region Persistencia
+
+        private void GuardarCambiosSeguro()
+        {
+            try
+            {
+                PersistenciaJson.Guardar(_biblioteca);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo guardar el archivo JSON: {ex.Message}",
+                    "Aviso de guardado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            GuardarCambiosSeguro();
+            base.OnFormClosing(e);
+        }
+
+        #endregion
     }
 }

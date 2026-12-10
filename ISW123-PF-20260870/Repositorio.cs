@@ -15,9 +15,9 @@ namespace BibliotecaEscolar
         // Filtro usando lambda (Func<T, bool>)
         public List<T> Filtrar(Func<T, bool> condicion) => _lista.Where(condicion).ToList();
 
-        internal void Eliminar(Material mat)
+        public void Eliminar(T item)
         {
-            throw new NotImplementedException();
+            _lista.Remove(item);
         }
     }
 }

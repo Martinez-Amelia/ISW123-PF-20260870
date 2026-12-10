@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BibliotecaEscolar
 {
@@ -9,6 +10,8 @@ namespace BibliotecaEscolar
     {
         private readonly Biblioteca _biblioteca = new Biblioteca();
         private readonly ReporteService _reporteService = new ReporteService();
+        private string _nombre = string.Empty;
+        
 
         public Form1()
         {
@@ -227,6 +230,16 @@ namespace BibliotecaEscolar
                 return;
             }
 
+            if (!EsTextoSinNumeros(nombre))
+            {
+                MessageBox.Show("El nombre del estudiante no puede contener números.", "Nombre inválido",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNombre.Focus();
+                return;
+            }
+
+
+
             _biblioteca.Estudiantes.Agregar(new Estudiante(matricula, nombre, curso));
             txtMatricula.Clear();
             txtNombre.Clear();
@@ -235,6 +248,23 @@ namespace BibliotecaEscolar
             GuardarCambiosSeguro();
             RefrescarPantalla();
         }
+
+             private static bool EsTextoSinNumeros(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return false;
+
+            bool tieneLetra = false;
+            foreach (char c in texto)
+            {
+                if (char.IsDigit(c))
+                    return false;
+                if (char.IsLetter(c))
+                    tieneLetra = true;
+            }
+
+            return tieneLetra;
+             }
 
         private void btnAgregarMaterial_Click(object? sender, EventArgs e)
         {
@@ -324,5 +354,67 @@ namespace BibliotecaEscolar
         }
 
         #endregion
+
+        private void btnEliminarEstudiante_Click(object? sender, EventArgs e)
+        {
+            if (cmbEstudiantes.SelectedItem is not Estudiante est)
+            {
+                MessageBox.Show("Selecciona un estudiante para eliminar.", "Selección requerida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            bool tienePrestamosActivos = _biblioteca.Any(p => p.Estudiante == est && p.Estado != EstadoPrestamo.Devuelto);
+            if (tienePrestamosActivos)
+            {
+                MessageBox.Show("No se puede eliminar un estudiante que tiene préstamos activos.", "Acción bloqueada",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (est.MultaAcumulada > 0)
+            {
+                MessageBox.Show($"No se puede eliminar a {est.Nombre} mientras tenga multa pendiente ({est.MultaAcumulada.FormatoRD()}).",
+                    "Multa pendiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var confirmar = MessageBox.Show(
+                $"¿Seguro que deseas eliminar al estudiante \"{est.Nombre}\" ({est.Matricula})?",
+                "Confirmar eliminación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirmar != DialogResult.Yes)
+                return;
+
+            try
+            {
+                _biblioteca.Estudiantes.Eliminar(est);
+                GuardarCambiosSeguro();
+                RefrescarPantalla();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo eliminar el estudiante: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            // En btnAgregarEstudiante_Click (después de validar matrícula y nombre vacíos):
+            if (!EsTextoSinNumeros(txtNombre))
+            {
+                MessageBox.Show("El nombre del estudiante no puede contener números.", "Nombre inválido",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNombre.Focus();
+                return;
+            }
+
+
+        }
+
+        private bool EsTextoSinNumeros(TextBox txtNombre)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

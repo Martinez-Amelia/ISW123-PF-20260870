@@ -46,6 +46,7 @@
             txtCodigo = new TextBox();
             lblCodigo = new Label();
             grpAgregarEstudiante = new GroupBox();
+            btnEliminarEstudiante = new Button();
             txtCurso = new TextBox();
             lblCurso = new Label();
             txtNombre = new TextBox();
@@ -150,7 +151,7 @@
             // 
             // btnAgregarEstudiante
             // 
-            btnAgregarEstudiante.Location = new Point(193, 168);
+            btnAgregarEstudiante.Location = new Point(12, 168);
             btnAgregarEstudiante.Name = "btnAgregarEstudiante";
             btnAgregarEstudiante.Size = new Size(163, 29);
             btnAgregarEstudiante.TabIndex = 7;
@@ -335,6 +336,7 @@
             // grpAgregarEstudiante
             // 
             grpAgregarEstudiante.BackColor = SystemColors.Control;
+            grpAgregarEstudiante.Controls.Add(btnEliminarEstudiante);
             grpAgregarEstudiante.Controls.Add(btnAgregarEstudiante);
             grpAgregarEstudiante.Controls.Add(txtCurso);
             grpAgregarEstudiante.Controls.Add(lblCurso);
@@ -344,10 +346,20 @@
             grpAgregarEstudiante.Controls.Add(lblMatricula);
             grpAgregarEstudiante.Location = new Point(12, 452);
             grpAgregarEstudiante.Name = "grpAgregarEstudiante";
-            grpAgregarEstudiante.Size = new Size(385, 203);
+            grpAgregarEstudiante.Size = new Size(385, 211);
             grpAgregarEstudiante.TabIndex = 7;
             grpAgregarEstudiante.TabStop = false;
             grpAgregarEstudiante.Text = "Registrar Estudiantes";
+            // 
+            // btnEliminarEstudiante
+            // 
+            btnEliminarEstudiante.Location = new Point(211, 168);
+            btnEliminarEstudiante.Name = "btnEliminarEstudiante";
+            btnEliminarEstudiante.Size = new Size(145, 29);
+            btnEliminarEstudiante.TabIndex = 8;
+            btnEliminarEstudiante.Text = "Eliminar Estudiante";
+            btnEliminarEstudiante.UseVisualStyleBackColor = true;
+            btnEliminarEstudiante.Click += btnEliminarEstudiante_Click;
             // 
             // txtCurso
             // 
@@ -473,5 +485,6 @@
         private TextBox txtNombre;
         private Button btnEliminarMaterial;
         private Label lblResumen;
+        private Button btnEliminarEstudiante;
     }
 }

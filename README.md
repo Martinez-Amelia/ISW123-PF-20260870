@@ -1,5 +1,5 @@
 # BiblioUCE — Biblioteca Escolar
-**Estudiante:** Cristal Amelia Martínez | **Matrícula:** 2026-0870 | **Asignatura:** ISW-123-50
+**Estudiante:** Cristal Amelia Martínez | **Matrícula:** 2026-0870 | **Asignatura:** ISW-123
 
 ## Qué hace
 Ordena los préstamos y devoluciones de una biblioteca escolar en memoria (sin base de datos externa), valida límites y multas antes de prestar, muestra avisos en vivo al operar y genera reportes en formato dominicano (`es-DO`).

@@ -22,21 +22,80 @@ namespace BibliotecaEscolar
 
         private void CargarDatosPrueba()
         {
-            throw new NotImplementedException();
+            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0001", "Ana Pérez", "6to A"));
+            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0002", "Carlos Pérez", "5to B"));
+            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0003", "María Gómez", "6to A"));
+            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0004", "Luis Rosario", "4to C"));
+
+            _biblioteca.Materiales.Agregar(new Libro("LIB-01", "Cálculo Diferencial", "Stewart", "Ciencias", 2));
+            _biblioteca.Materiales.Agregar(new Libro("LIB-02", "Cien Años de Soledad", "García Márquez", "Literatura", 1));
+            _biblioteca.Materiales.Agregar(new Libro("LIB-03", "Programación en C#", "Deitel", "Tecnología", 3));
+            _biblioteca.Materiales.Agregar(new Revista("REV-01", "National Geographic", 214, "Divulgacion", 2));
+
+            var est1 = _biblioteca.Estudiantes.Todos()[0];
+            var mat1 = _biblioteca.Materiales.Todos()[0];
+            _biblioteca.RealizarPrestamo(est1, mat1, DateTime.Today.AddDays(-12));
+        }
+
+
+        private void SuscribirEventos()
+        {
+            _biblioteca.AlRegistrarAviso += SuscriptorBitacoraVisual;
+            _biblioteca.AlRegistrarAviso += SuscriptorAlertaMulta;
+        }
+
+        private void SuscriptorBitacoraVisual(object? sender, AvisoBiblioteca e)
+        {
+            lstAvisos.Items.Insert(0, $"[{e.Hora:HH:mm:ss}] [{e.Accion}] {e.Detalle}");
+        }
+
+        private void SuscriptorAlertaMulta(object? sender, AvisoBiblioteca e)
+        {
+            if (e.Accion.Contains("MULTA", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(e.Detalle, "Aviso de multa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void RefrescarPantalla()
+        {
+            _biblioteca.ActualizarAtrasos(dtpFecha.Value);
+
+            var estActual = cmbEstudiantes.SelectedItem as Estudiante;
+            var matActual = cmbMateriales.SelectedItem as Material;
+
+            cmbEstudiantes.DataSource = null;
+            cmbEstudiantes.DataSource = _biblioteca.Estudiantes.Todos().ToList();
+            if (estActual != null) cmbEstudiantes.SelectedItem = estActual;
+
+            cmbMateriales.DataSource = null;
+            cmbMateriales.DataSource = _biblioteca.Materiales.Todos().ToList();
+            if (matActual != null) cmbMateriales.SelectedItem = matActual;
+
+            var listaOrdenada = new List<Prestamo>(_biblioteca);
+            listaOrdenada.Sort();
+
+            dgvPrestamos.DataSource = null;
+            dgvPrestamos.DataSource = listaOrdenada.Select(p => new
+            {
+                p.Id,
+                Estudiante = p.NombreEstudiante,
+                Material = p.TituloMaterial,
+                Prestamo = p.FechaPrestamo.ToString("dd/MM/yyyy"),
+                Vence = p.VenceTexto,
+                Estado = p.Estado.ToString(),
+                Multa = (p.Estado == EstadoPrestamo.Devuelto
+                    ? p.Multa
+                    : _biblioteca.CalcularMulta(p, dtpFecha.Value)).FormatoRD()
+            }).ToList();
+            int activos = _biblioteca.Count(p => p.Estado != EstadoPrestamo.Devuelto);
+            decimal multasPendientes = _biblioteca.Estudiantes.Todos().Sum(x => x.MultaAcumulada);
+            lblResumen.Text = $"Préstamos abiertos: {activos} | Total multas acumuladas: {multasPendientes.FormatoRD()}";
         }
 
         private readonly Biblioteca _biblioteca = new Biblioteca();
         private readonly ReporteService _reporteService = new ReporteService();
 
-        private void RefrescarPantalla()
-        {
-            throw new NotImplementedException();
-        }
-
-        private void SuscribirEventos()
-        {
-            throw new NotImplementedException();
-        }
 
         private void btnPrestar_Click(object? sender, EventArgs e)
         {
@@ -72,7 +131,7 @@ namespace BibliotecaEscolar
 
         private void btnDevolver_Click(object? sender, EventArgs e)
         {
-            if (dgvPrestamos.CurrentRow?.DataBoundItem == null)
+            if (dgvPrestamos.CurrentRow == null)
             {
                 MessageBox.Show("Selecciona un préstamo en la tabla.");
                 return;
@@ -103,6 +162,79 @@ namespace BibliotecaEscolar
         {
             using var frm = new FormReporte(_biblioteca, _reporteService, dtpFecha.Value);
             frm.ShowDialog(this);
+        }
+
+        private void btnAgregarEstudiante_Click(object? sender, EventArgs e)
+        {
+            string matricula = txtMatricula.Text.Trim();
+            string nombre = txtNombre.Text.Trim();
+            string curso = txtCurso.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(matricula) || string.IsNullOrWhiteSpace(nombre))
+            {
+                MessageBox.Show("Completa al menos la matrícula y el nombre.");
+                return;
+            }
+
+            _biblioteca.Estudiantes.Agregar(new Estudiante(matricula, nombre, curso));
+            txtMatricula.Clear();
+            txtNombre.Clear();
+            txtCurso.Clear();
+            RefrescarEstudiantes();
+        }
+
+        private void RefrescarEstudiantes()
+        {}
+
+        private void btnAgregarMaterial_Click(object? sender, EventArgs e)
+        {
+            string codigo = txtCodigo.Text.Trim();
+            string titulo = txtTitulo.Text.Trim();
+            string autor = txtAutor.Text.Trim();
+            string categoria = cmbCategoria.Text.Trim();
+            int ejemplares = int.TryParse(numEjemplares.Text.Trim(), out int cant) ? cant : 0;
+
+
+            if (string.IsNullOrWhiteSpace(codigo) || string.IsNullOrWhiteSpace(titulo) || ejemplares <= 0)
+            {
+                MessageBox.Show("Ingresa código, título y al menos 1 ejemplar.");
+                return;
+            }
+
+            _biblioteca.Materiales.Agregar(new Libro(codigo, titulo, autor, categoria, ejemplares));
+            txtCodigo.Clear();
+            txtTitulo.Clear();
+            txtAutor.Clear();
+            numEjemplares.Text = "1";
+            RefrescarPantalla();
+        }
+
+        private void btnEliminarMaterial_Click(object? sender, EventArgs e)
+        {
+            if (cmbMateriales.SelectedItem is not Material mat)
+            {
+                MessageBox.Show("Selecciona un libro o material para eliminar.");
+                return;
+            }
+
+            var confirmar = MessageBox.Show(
+                $"¿Seguro que deseas eliminar \"{mat.Titulo}\"?",
+                "Confirmar eliminación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirmar != DialogResult.Yes)
+                return;
+
+            try
+            {
+                _biblioteca.Materiales.Eliminar(mat);
+                RefrescarPantalla();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo eliminar el material: {ex.Message}");
+            }
         }
     }
 }

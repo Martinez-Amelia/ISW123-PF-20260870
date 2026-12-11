@@ -1,27 +1,30 @@
 # BiblioUCE — Biblioteca Escolar
+
 **Estudiante:** Cristal Amelia Martínez | **Matrícula:** 2026-0870 | **Asignatura:** ISW-123
 
 ## Qué hace
-Ordena los préstamos y devoluciones de una biblioteca escolar en memoria (sin base de datos externa), valida límites y multas antes de prestar, muestra avisos en vivo al operar y genera reportes en formato dominicano (`es-DO`).
+Gestiona el alta y baja de materiales bibliográficos (`Libro` y `Revista`), préstamos, devoluciones y cálculo automático de multas en formato dominicano (`es-DO`), mostrando avisos en vivo, persistiendo los datos en JSON (`biblio_datos.json`) y generando reportes asíncronos.
 
 ## Reglas clave
-* **Máximo 3 préstamos activos** por estudiante.
-* **Plazo:** 7 días para libros y 3 días para revistas.
-* **Multas:** **RD$50/día** en libros y **RD$75/día** en revistas, más **RD$150** extra si pasas de 5 días de atraso.
-* **Disponibilidad y mora:** solo se presta si hay ejemplares disponibles y el estudiante no tiene atrasos ni multas pendientes. Al devolver, se calcula la multa y regresa el ejemplar.
+- **Límite por prestatario:** máximo 3 préstamos activos por persona (`NombrePrestatario`).
+- **Plazo:** 7 días para libros y 3 días para revistas.
+- **Multas:** RD$50/día en libros y RD$75/día en revistas, más RD$150 extra si supera los 5 días de atraso.
+- **Disponibilidad y mora:** solo se presta si hay ejemplares disponibles y el prestatario no tiene préstamos atrasados. Al devolver, se calcula la multa, se acumula en el total general y se reincorpora el ejemplar.
 
 ## Cómo correrlo
-1. Clona el repo y abre `BibliotecaEscolar/BibliotecaEscolar.sln` en Visual Studio.
-2. Dale a **`F5`** (arranca con datos de prueba listos en memoria).
-3. Prueba préstamos, devoluciones, la ventana de estudiantes y el reporte.
+1. Abre `BibliotecaEscolar.sln` en Visual Studio.
+2. Guarda todo (`Ctrl + Shift + S`) y compila (`Ctrl + Shift + B`) para verificar `0` errores.
+3. Ejecuta con `F5` (si no existe `biblio_datos.json`, carga datos de prueba iniciales y guarda automáticamente).
+4. Prueba registrar/eliminar materiales, realizar préstamos y devoluciones, revisar la bitácora y abrir la ventana de **Reporte**.
 
 ## Mapa de requisitos
+
 | Requisito | Ubicación principal |
 | :--- | :--- |
-| Flujo (`if/switch`, switch con patrones, `List`, `Dictionary`) | `Biblioteca.cs` (`CalcularMulta`, `ResumenPorCategoria`) |
-| Evento (`EventHandler<T>`) + 2 suscriptores + lambdas | `Biblioteca.cs` (`AlRegistrarAviso`), `Form1.cs` |
-| `async/await` + progreso / cancelación | `ReporteService.cs` (`GenerarReporteAsync`), `FormReporte.cs` |
-| Excepciones propias + `try/catch` | `Excepciones.cs`, `Form1.cs` |
-| `enum`, `record`, genérico, extensiones | `Enums.cs`, `Registros.cs`, `Repositorio.cs`, `Extensiones.cs` |
+| Flujo (`if`/`switch`, `switch` con patrones, `List`, `Dictionary`) | `Biblioteca.cs` (`CalcularMulta`, `ContarPrestamosPorCategoria`) |
+| Evento (`EventHandler<T>`) + suscriptores + lambdas | `Biblioteca.cs` (`AlRegistrarAviso`), `Form1.cs` |
+| `async`/`await` + progreso / cancelación | `ReporteService.cs` (`GenerarReporteAsync`), `FormReporte.cs` |
+| Excepciones propias + `try`/`catch` | `Excepciones.cs` (`SinEjemplaresException`, `LimitePrestamosException`), `Form1.cs` |
+| `enum`, `record`, genérico, extensiones | `Tipos.cs`, `Repositorio.cs` |
 | Jerarquía + interfaz + `IComparable` + `IEnumerable` | `Material.cs` (`Libro`, `Revista`), `Prestamo.cs`, `Biblioteca.cs` |
-| Atributo + Reflection + `StringBuilder` (`es-DO`) + búsqueda | `Atributos.cs`, `ReporteService.cs`, `FormEstudiantes.cs` (`OrdinalIgnoreCase`) |
+| Atributo + Reflexión + `StringBuilder` (`es-DO`) + JSON | `Tipos.cs` (`ColumnaAttribute`), `ReporteService.cs`, `PersistenciaJson.cs` |

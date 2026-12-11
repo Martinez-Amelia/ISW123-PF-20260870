@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BibliotecaEscolar
 {
@@ -10,8 +9,6 @@ namespace BibliotecaEscolar
     {
         private readonly Biblioteca _biblioteca = new Biblioteca();
         private readonly ReporteService _reporteService = new ReporteService();
-        private string _nombre = string.Empty;
-
 
         public Form1()
         {
@@ -48,19 +45,13 @@ namespace BibliotecaEscolar
 
         private void CargarDatosPrueba()
         {
-            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0001", "Ana Pérez", "6to A"));
-            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0002", "Carlos Pérez", "5to B"));
-            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0003", "María Gómez", "6to A"));
-            _biblioteca.Estudiantes.Agregar(new Estudiante("2026-0004", "Luis Rosario", "4to C"));
-
             _biblioteca.Materiales.Agregar(new Libro("LIB-01", "Cálculo Diferencial", "Stewart", "Ciencias", 2));
             _biblioteca.Materiales.Agregar(new Libro("LIB-02", "Cien Años de Soledad", "García Márquez", "Literatura", 1));
             _biblioteca.Materiales.Agregar(new Libro("LIB-03", "Programación en C#", "Deitel", "Tecnología", 3));
             _biblioteca.Materiales.Agregar(new Revista("REV-01", "National Geographic", 214, "Divulgacion", 2));
 
-            var est1 = _biblioteca.Estudiantes.Todos()[0];
             var mat1 = _biblioteca.Materiales.Todos()[0];
-            _biblioteca.RealizarPrestamo(est1, mat1, DateTime.Today.AddDays(-12));
+            _biblioteca.RealizarPrestamo("Ana Pérez", mat1, DateTime.Today.AddDays(-12));
         }
 
         private void SuscribirEventos()
@@ -97,12 +88,7 @@ namespace BibliotecaEscolar
 
         private void RefrescarCombos()
         {
-            var estActual = cmbEstudiantes.SelectedItem as Estudiante;
             var matActual = cmbMateriales.SelectedItem as Material;
-
-            cmbEstudiantes.DataSource = null;
-            cmbEstudiantes.DataSource = _biblioteca.Estudiantes.Todos().ToList();
-            if (estActual != null) cmbEstudiantes.SelectedItem = estActual;
 
             cmbMateriales.DataSource = null;
             cmbMateriales.DataSource = _biblioteca.Materiales.Todos().ToList();
@@ -118,7 +104,7 @@ namespace BibliotecaEscolar
             dgvPrestamos.DataSource = listaOrdenada.Select(p => new
             {
                 p.Id,
-                Estudiante = p.NombreEstudiante,
+                Prestatario = p.NombrePrestatario,
                 Material = p.TituloMaterial,
                 Prestamo = p.FechaPrestamo.ToString("dd/MM/yyyy"),
                 Vence = p.VenceTexto,
@@ -132,8 +118,7 @@ namespace BibliotecaEscolar
         private void RefrescarResumen()
         {
             int activos = _biblioteca.Count(p => p.Estado != EstadoPrestamo.Devuelto);
-            decimal multasPendientes = _biblioteca.Estudiantes.Todos().Sum(x => x.MultaAcumulada);
-            lblResumen.Text = $"Préstamos abiertos: {activos} | Total multas acumuladas: {multasPendientes.FormatoRD()}";
+            lblResumen.Text = $"Préstamos abiertos: {activos} | Total multas acumuladas: {_biblioteca.TotalMultasAcumuladas.FormatoRD()}";
         }
 
         #endregion
@@ -144,21 +129,34 @@ namespace BibliotecaEscolar
         {
             try
             {
-                if (cmbEstudiantes.SelectedItem is not Estudiante est ||
-                    cmbMateriales.SelectedItem is not Material mat)
+                string prestatario = txtPrestatario.Text.Trim();
+                if (string.IsNullOrWhiteSpace(prestatario))
                 {
-                    MessageBox.Show("Selecciona un estudiante y un material.", "Selección requerida",
+                    MessageBox.Show("Ingresa el nombre del prestatario.", "Dato requerido",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    txtPrestatario.Focus();
+                    return;
+                }
+
+                if (!EsTextoSinNumeros(prestatario))
+                {
+                    MessageBox.Show("El nombre del prestatario no puede contener números.", "Nombre inválido",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtPrestatario.Focus();
+                    return;
+                }
+
+                if (cmbMateriales.SelectedItem is not Material mat)
+                {
+                    MessageBox.Show("Selecciona un material.", "Selección requerida",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
-                _biblioteca.RealizarPrestamo(est, mat, dtpFecha.Value);
+                _biblioteca.RealizarPrestamo(prestatario, mat, dtpFecha.Value);
+                txtPrestatario.Clear();
                 GuardarCambiosSeguro();
                 RefrescarPantalla();
-            }
-            catch (EstudianteConMoraException ex)
-            {
-                MessageBox.Show(ex.Message, "Lector con mora", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (LimitePrestamosException ex)
             {
@@ -199,14 +197,6 @@ namespace BibliotecaEscolar
             RefrescarPantalla();
         }
 
-        private void btnEstudiantes_Click(object? sender, EventArgs e)
-        {
-            using var frm = new FormEstudiantes(_biblioteca);
-            frm.ShowDialog(this);
-            GuardarCambiosSeguro();
-            RefrescarPantalla();
-        }
-
         private void btnReportes_Click(object? sender, EventArgs e)
         {
             using var frm = new FormReporte(_biblioteca, _reporteService, dtpFecha.Value);
@@ -215,39 +205,7 @@ namespace BibliotecaEscolar
 
         #endregion
 
-        #region CRUD Rápido de Estudiantes y Materiales
-
-        private void btnAgregarEstudiante_Click(object? sender, EventArgs e)
-        {
-            string matricula = txtMatricula.Text.Trim();
-            string nombre = txtNombre.Text.Trim();
-            string curso = txtCurso.Text.Trim();
-
-            if (string.IsNullOrWhiteSpace(matricula) || string.IsNullOrWhiteSpace(nombre))
-            {
-                MessageBox.Show("Completa al menos la matrícula y el nombre.", "Datos incompletos",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (!EsTextoSinNumeros(nombre))
-            {
-                MessageBox.Show("El nombre del estudiante no puede contener números.", "Nombre inválido",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNombre.Focus();
-                return;
-            }
-
-
-
-            _biblioteca.Estudiantes.Agregar(new Estudiante(matricula, nombre, curso));
-            txtMatricula.Clear();
-            txtNombre.Clear();
-            txtCurso.Clear();
-
-            GuardarCambiosSeguro();
-            RefrescarPantalla();
-        }
+        #region CRUD Rápido de Materiales
 
         private static bool EsTextoSinNumeros(string? texto)
         {
@@ -281,7 +239,13 @@ namespace BibliotecaEscolar
                 return;
             }
 
-            _biblioteca.Materiales.Agregar(new Libro(codigo, titulo, autor, categoria, ejemplares));
+            Material material = string.Equals(categoria, "Revista", StringComparison.OrdinalIgnoreCase)
+                ? new Revista(codigo, titulo, 1, categoria, ejemplares)
+                : new Libro(codigo, titulo, autor, categoria, ejemplares);
+
+            _biblioteca.Materiales.Agregar(material);
+            _biblioteca.EmitirAviso("MATERIAL", $"Se agregó el {material.Tipo.ToLower()} '{material.Titulo}' ({material.Codigo}, {material.EjemplaresTotales} disp.).");
+
             txtCodigo.Clear();
             txtTitulo.Clear();
             txtAutor.Clear();
@@ -319,7 +283,9 @@ namespace BibliotecaEscolar
 
             try
             {
+                string codigoEliminado = mat.Codigo;
                 _biblioteca.Materiales.Eliminar(mat);
+                _biblioteca.EmitirAviso("MATERIAL ELIMINADO", $"Se eliminó el material con código {codigoEliminado}.");
                 GuardarCambiosSeguro();
                 RefrescarPantalla();
             }
@@ -354,69 +320,5 @@ namespace BibliotecaEscolar
         }
 
         #endregion
-
-        private void btnEliminarEstudiante_Click(object? sender, EventArgs e)
-        {
-            if (cmbEstudiantes.SelectedItem is not Estudiante est)
-            {
-                MessageBox.Show("Selecciona un estudiante para eliminar.", "Selección requerida",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            bool tienePrestamosActivos = _biblioteca.Any(p => p.Estudiante == est && p.Estado != EstadoPrestamo.Devuelto);
-            if (tienePrestamosActivos)
-            {
-                MessageBox.Show("No se puede eliminar un estudiante que tiene préstamos activos.", "Acción bloqueada",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (est.MultaAcumulada > 0)
-            {
-                MessageBox.Show($"No se puede eliminar a {est.Nombre} mientras tenga multa pendiente ({est.MultaAcumulada.FormatoRD()}).",
-                    "Multa pendiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            var confirmar = MessageBox.Show(
-                $"¿Seguro que deseas eliminar al estudiante \"{est.Nombre}\" ({est.Matricula})?",
-                "Confirmar eliminación",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
-
-            if (confirmar != DialogResult.Yes)
-                return;
-
-            try
-            {
-                _biblioteca.Estudiantes.Eliminar(est);
-                GuardarCambiosSeguro();
-                RefrescarPantalla();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"No se pudo eliminar el estudiante: {ex.Message}", "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-
-            // En btnAgregarEstudiante_Click (después de validar matrícula y nombre vacíos):
-            if (!EsTextoSinNumeros(txtNombre))
-            {
-                MessageBox.Show("El nombre del estudiante no puede contener números.", "Nombre inválido",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNombre.Focus();
-                return;
-            }
-
-
-        }
-
-        private bool EsTextoSinNumeros(TextBox txtNombre)
-        {
-            throw new NotImplementedException();
-        }
-
-       
     }
 }

@@ -19,5 +19,10 @@ namespace BibliotecaEscolar
         {
             _lista.Remove(item);
         }
+
+        internal void Limpiar()
+        {
+            throw new NotImplementedException();
+        }
     }
 }

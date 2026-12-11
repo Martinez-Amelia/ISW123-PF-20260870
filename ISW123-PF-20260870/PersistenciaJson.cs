@@ -5,17 +5,10 @@ using System.Text.Json;
 
 namespace BibliotecaEscolar
 {
-    public class RegistroEstudianteJson
-    {
-        public string Matricula { get; set; } = string.Empty;
-        public string Nombre { get; set; } = string.Empty;
-        public string Curso { get; set; } = string.Empty;
-        public decimal MultaAcumulada { get; set; }
-    }
-
+    // Estructura DTO para serializar libros y revistas en JSON
     public class RegistroMaterialJson
     {
-        public string Tipo { get; set; } = "Libro"; // "Libro" o "Revista"
+        public string Tipo { get; set; } = "Libro";
         public string Codigo { get; set; } = string.Empty;
         public string Titulo { get; set; } = string.Empty;
         public string Autor { get; set; } = string.Empty;
@@ -24,32 +17,32 @@ namespace BibliotecaEscolar
         public int Ejemplares { get; set; } = 1;
     }
 
+    // Contenedor raíz del archivo JSON
     public class DatosBibliotecaJson
     {
-        public List<RegistroEstudianteJson> Estudiantes { get; set; } = new();
+        public decimal TotalMultasAcumuladas { get; set; }
         public List<RegistroMaterialJson> Materiales { get; set; } = new();
     }
 
+    // Gestiona el guardado y carga local de datos en formato JSON
     public static class PersistenciaJson
     {
+        // Ruta del archivo JSON junto al ejecutable de la aplicación
         private static readonly string RutaArchivo =
             Path.Combine(AppContext.BaseDirectory, "biblio_datos.json");
 
+        // Serializa materiales y el total de multas acumuladas hacia el archivo JSON
         public static void Guardar(Biblioteca biblioteca)
         {
-            var datos = new DatosBibliotecaJson();
+            if (biblioteca == null)
+                throw new ArgumentNullException(nameof(biblioteca));
 
-            foreach (var est in biblioteca.Estudiantes.Todos())
+            var datos = new DatosBibliotecaJson
             {
-                datos.Estudiantes.Add(new RegistroEstudianteJson
-                {
-                    Matricula = est.Matricula,
-                    Nombre = est.Nombre,
-                    Curso = est.Curso,
-                    MultaAcumulada = est.MultaAcumulada
-                });
-            }
+                TotalMultasAcumuladas = biblioteca.TotalMultasAcumuladas
+            };
 
+            // Convierte cada material diferenciando entre Revista y Libro
             foreach (var mat in biblioteca.Materiales.Todos())
             {
                 if (mat is Revista rev)
@@ -78,45 +71,53 @@ namespace BibliotecaEscolar
                 }
             }
 
+            // Garantiza que el directorio exista antes de escribir el archivo
+            string? carpeta = Path.GetDirectoryName(RutaArchivo);
+            if (!string.IsNullOrWhiteSpace(carpeta))
+                Directory.CreateDirectory(carpeta);
+
             var opciones = new JsonSerializerOptions { WriteIndented = true };
             string json = JsonSerializer.Serialize(datos, opciones);
             File.WriteAllText(RutaArchivo, json);
         }
 
+        // Carga los datos guardados en el archivo JSON si existe y es válido
         public static bool IntentarCargar(Biblioteca biblioteca)
         {
-            if (!File.Exists(RutaArchivo))
+            if (biblioteca == null || !File.Exists(RutaArchivo))
                 return false;
 
-            string json = File.ReadAllText(RutaArchivo);
-            var datos = JsonSerializer.Deserialize<DatosBibliotecaJson>(json);
-            if (datos == null)
+            try
+            {
+                string json = File.ReadAllText(RutaArchivo);
+                var datos = JsonSerializer.Deserialize<DatosBibliotecaJson>(json);
+                if (datos == null)
+                    return false;
+
+                // Limpia materiales previos y restaura totales y catálogo
+                biblioteca.Materiales.Limpiar();
+                biblioteca.TotalMultasAcumuladas = datos.TotalMultasAcumuladas;
+
+                foreach (var item in datos.Materiales)
+                {
+                    if (string.Equals(item.Tipo, "Revista", StringComparison.OrdinalIgnoreCase))
+                    {
+                        biblioteca.Materiales.Agregar(
+                            new Revista(item.Codigo, item.Titulo, item.Edicion, item.Categoria, item.Ejemplares));
+                    }
+                    else
+                    {
+                        biblioteca.Materiales.Agregar(
+                            new Libro(item.Codigo, item.Titulo, item.Autor, item.Categoria, item.Ejemplares));
+                    }
+                }
+
+                return true;
+            }
+            catch (JsonException)
+            {
                 return false;
-
-            foreach (var item in datos.Estudiantes)
-            {
-                var est = new Estudiante(item.Matricula, item.Nombre, item.Curso)
-                {
-                    MultaAcumulada = item.MultaAcumulada
-                };
-                biblioteca.Estudiantes.Agregar(est);
             }
-
-            foreach (var item in datos.Materiales)
-            {
-                if (string.Equals(item.Tipo, "Revista", StringComparison.OrdinalIgnoreCase))
-                {
-                    biblioteca.Materiales.Agregar(
-                        new Revista(item.Codigo, item.Titulo, item.Edicion, item.Categoria, item.Ejemplares));
-                }
-                else
-                {
-                    biblioteca.Materiales.Agregar(
-                        new Libro(item.Codigo, item.Titulo, item.Autor, item.Categoria, item.Ejemplares));
-                }
-            }
-
-            return true;
         }
     }
 }

@@ -24,14 +24,12 @@
             cmbMateriales = new ComboBox();
             lblMateriales = new Label();
             btnPrestar = new Button();
-            cmbEstudiantes = new ComboBox();
-            lblEstudiantes = new Label();
-            btnAgregarEstudiante = new Button();
+            txtPrestatario = new TextBox();
+            lblPrestatario = new Label();
             btnAgregarMaterial = new Button();
             dgvPrestamos = new DataGridView();
             grpAvisos = new GroupBox();
             lstAvisos = new ListBox();
-            btnEstudiantes = new Button();
             btnReporte = new Button();
             grpAgregarLibro = new GroupBox();
             btnEliminarMaterial = new Button();
@@ -45,20 +43,11 @@
             lblTitulo = new Label();
             txtCodigo = new TextBox();
             lblCodigo = new Label();
-            grpAgregarEstudiante = new GroupBox();
-            btnEliminarEstudiante = new Button();
-            txtCurso = new TextBox();
-            lblCurso = new Label();
-            txtNombre = new TextBox();
-            lblNombre = new Label();
-            txtMatricula = new TextBox();
-            lblMatricula = new Label();
             lblResumen = new Label();
             grpOperaciones.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvPrestamos).BeginInit();
             grpAvisos.SuspendLayout();
             grpAgregarLibro.SuspendLayout();
-            grpAgregarEstudiante.SuspendLayout();
             SuspendLayout();
             // 
             // grpOperaciones
@@ -70,9 +59,9 @@
             grpOperaciones.Controls.Add(cmbMateriales);
             grpOperaciones.Controls.Add(lblMateriales);
             grpOperaciones.Controls.Add(btnPrestar);
-            grpOperaciones.Controls.Add(cmbEstudiantes);
-            grpOperaciones.Controls.Add(lblEstudiantes);
-            grpOperaciones.Location = new Point(12, 12);
+            grpOperaciones.Controls.Add(txtPrestatario);
+            grpOperaciones.Controls.Add(lblPrestatario);
+            grpOperaciones.Location = new Point(59, 12);
             grpOperaciones.Name = "grpOperaciones";
             grpOperaciones.Size = new Size(1131, 138);
             grpOperaciones.TabIndex = 0;
@@ -132,36 +121,25 @@
             btnPrestar.UseVisualStyleBackColor = true;
             btnPrestar.Click += btnPrestar_Click;
             // 
-            // cmbEstudiantes
+            // txtPrestatario
             // 
-            cmbEstudiantes.FormattingEnabled = true;
-            cmbEstudiantes.Location = new Point(93, 38);
-            cmbEstudiantes.Name = "cmbEstudiantes";
-            cmbEstudiantes.Size = new Size(269, 28);
-            cmbEstudiantes.TabIndex = 1;
+            txtPrestatario.Location = new Point(103, 38);
+            txtPrestatario.Name = "txtPrestatario";
+            txtPrestatario.Size = new Size(259, 27);
+            txtPrestatario.TabIndex = 1;
             // 
-            // lblEstudiantes
+            // lblPrestatario
             // 
-            lblEstudiantes.AutoSize = true;
-            lblEstudiantes.Location = new Point(6, 38);
-            lblEstudiantes.Name = "lblEstudiantes";
-            lblEstudiantes.Size = new Size(81, 20);
-            lblEstudiantes.TabIndex = 0;
-            lblEstudiantes.Text = "Estudiante:";
-            // 
-            // btnAgregarEstudiante
-            // 
-            btnAgregarEstudiante.Location = new Point(12, 168);
-            btnAgregarEstudiante.Name = "btnAgregarEstudiante";
-            btnAgregarEstudiante.Size = new Size(163, 29);
-            btnAgregarEstudiante.TabIndex = 7;
-            btnAgregarEstudiante.Text = "Agregar Estudiante";
-            btnAgregarEstudiante.UseVisualStyleBackColor = true;
-            btnAgregarEstudiante.Click += btnAgregarEstudiante_Click;
+            lblPrestatario.AutoSize = true;
+            lblPrestatario.Location = new Point(6, 38);
+            lblPrestatario.Name = "lblPrestatario";
+            lblPrestatario.Size = new Size(88, 20);
+            lblPrestatario.TabIndex = 0;
+            lblPrestatario.Text = "Prestatario:";
             // 
             // btnAgregarMaterial
             // 
-            btnAgregarMaterial.Location = new Point(32, 241);
+            btnAgregarMaterial.Location = new Point(35, 166);
             btnAgregarMaterial.Name = "btnAgregarMaterial";
             btnAgregarMaterial.Size = new Size(143, 29);
             btnAgregarMaterial.TabIndex = 6;
@@ -173,19 +151,19 @@
             // 
             dgvPrestamos.BackgroundColor = SystemColors.Control;
             dgvPrestamos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvPrestamos.Location = new Point(408, 156);
+            dgvPrestamos.Location = new Point(59, 392);
             dgvPrestamos.Name = "dgvPrestamos";
             dgvPrestamos.RowHeadersWidth = 51;
-            dgvPrestamos.Size = new Size(735, 300);
+            dgvPrestamos.Size = new Size(1131, 213);
             dgvPrestamos.TabIndex = 1;
             // 
             // grpAvisos
             // 
             grpAvisos.BackColor = SystemColors.Control;
             grpAvisos.Controls.Add(lstAvisos);
-            grpAvisos.Location = new Point(408, 462);
+            grpAvisos.Location = new Point(59, 611);
             grpAvisos.Name = "grpAvisos";
-            grpAvisos.Size = new Size(726, 111);
+            grpAvisos.Size = new Size(1131, 111);
             grpAvisos.TabIndex = 2;
             grpAvisos.TabStop = false;
             grpAvisos.Text = "Avisos del sistema (eventos)";
@@ -194,24 +172,14 @@
             // 
             lstAvisos.BackColor = SystemColors.Info;
             lstAvisos.FormattingEnabled = true;
-            lstAvisos.Location = new Point(6, 21);
+            lstAvisos.Location = new Point(0, 21);
             lstAvisos.Name = "lstAvisos";
-            lstAvisos.Size = new Size(714, 84);
+            lstAvisos.Size = new Size(1125, 84);
             lstAvisos.TabIndex = 0;
-            // 
-            // btnEstudiantes
-            // 
-            btnEstudiantes.Location = new Point(842, 674);
-            btnEstudiantes.Name = "btnEstudiantes";
-            btnEstudiantes.Size = new Size(94, 29);
-            btnEstudiantes.TabIndex = 4;
-            btnEstudiantes.Text = "Estudiantes";
-            btnEstudiantes.UseVisualStyleBackColor = true;
-            btnEstudiantes.Click += btnEstudiantes_Click;
             // 
             // btnReporte
             // 
-            btnReporte.Location = new Point(997, 674);
+            btnReporte.Location = new Point(1096, 744);
             btnReporte.Name = "btnReporte";
             btnReporte.Size = new Size(94, 29);
             btnReporte.TabIndex = 5;
@@ -234,16 +202,16 @@
             grpAgregarLibro.Controls.Add(lblTitulo);
             grpAgregarLibro.Controls.Add(txtCodigo);
             grpAgregarLibro.Controls.Add(lblCodigo);
-            grpAgregarLibro.Location = new Point(12, 156);
+            grpAgregarLibro.Location = new Point(59, 156);
             grpAgregarLibro.Name = "grpAgregarLibro";
-            grpAgregarLibro.Size = new Size(385, 290);
+            grpAgregarLibro.Size = new Size(1131, 230);
             grpAgregarLibro.TabIndex = 6;
             grpAgregarLibro.TabStop = false;
             grpAgregarLibro.Text = "Agregar Libro / Material";
             // 
             // btnEliminarMaterial
             // 
-            btnEliminarMaterial.Location = new Point(223, 241);
+            btnEliminarMaterial.Location = new Point(240, 166);
             btnEliminarMaterial.Name = "btnEliminarMaterial";
             btnEliminarMaterial.Size = new Size(134, 29);
             btnEliminarMaterial.TabIndex = 9;
@@ -253,7 +221,7 @@
             // 
             // numEjemplares
             // 
-            numEjemplares.Location = new Point(97, 198);
+            numEjemplares.Location = new Point(934, 60);
             numEjemplares.Name = "numEjemplares";
             numEjemplares.Size = new Size(65, 27);
             numEjemplares.TabIndex = 7;
@@ -262,7 +230,7 @@
             // lblEjemplares
             // 
             lblEjemplares.AutoSize = true;
-            lblEjemplares.Location = new Point(6, 200);
+            lblEjemplares.Location = new Point(834, 62);
             lblEjemplares.Name = "lblEjemplares";
             lblEjemplares.Size = new Size(85, 20);
             lblEjemplares.TabIndex = 8;
@@ -271,7 +239,7 @@
             // cmbCategoria
             // 
             cmbCategoria.FormattingEnabled = true;
-            cmbCategoria.Location = new Point(93, 160);
+            cmbCategoria.Location = new Point(518, 86);
             cmbCategoria.Name = "cmbCategoria";
             cmbCategoria.Size = new Size(269, 28);
             cmbCategoria.TabIndex = 7;
@@ -279,7 +247,7 @@
             // lblCategoria
             // 
             lblCategoria.AutoSize = true;
-            lblCategoria.Location = new Point(6, 160);
+            lblCategoria.Location = new Point(405, 86);
             lblCategoria.Name = "lblCategoria";
             lblCategoria.Size = new Size(77, 20);
             lblCategoria.TabIndex = 6;
@@ -287,7 +255,7 @@
             // 
             // txtAutor
             // 
-            txtAutor.Location = new Point(93, 118);
+            txtAutor.Location = new Point(518, 36);
             txtAutor.Name = "txtAutor";
             txtAutor.Size = new Size(264, 27);
             txtAutor.TabIndex = 5;
@@ -295,7 +263,7 @@
             // lblAutor
             // 
             lblAutor.AutoSize = true;
-            lblAutor.Location = new Point(12, 118);
+            lblAutor.Location = new Point(423, 36);
             lblAutor.Name = "lblAutor";
             lblAutor.Size = new Size(49, 20);
             lblAutor.TabIndex = 4;
@@ -333,86 +301,10 @@
             lblCodigo.TabIndex = 0;
             lblCodigo.Text = "Codigo:";
             // 
-            // grpAgregarEstudiante
-            // 
-            grpAgregarEstudiante.BackColor = SystemColors.Control;
-            grpAgregarEstudiante.Controls.Add(btnEliminarEstudiante);
-            grpAgregarEstudiante.Controls.Add(btnAgregarEstudiante);
-            grpAgregarEstudiante.Controls.Add(txtCurso);
-            grpAgregarEstudiante.Controls.Add(lblCurso);
-            grpAgregarEstudiante.Controls.Add(txtNombre);
-            grpAgregarEstudiante.Controls.Add(lblNombre);
-            grpAgregarEstudiante.Controls.Add(txtMatricula);
-            grpAgregarEstudiante.Controls.Add(lblMatricula);
-            grpAgregarEstudiante.Location = new Point(12, 452);
-            grpAgregarEstudiante.Name = "grpAgregarEstudiante";
-            grpAgregarEstudiante.Size = new Size(385, 211);
-            grpAgregarEstudiante.TabIndex = 7;
-            grpAgregarEstudiante.TabStop = false;
-            grpAgregarEstudiante.Text = "Registrar Estudiantes";
-            // 
-            // btnEliminarEstudiante
-            // 
-            btnEliminarEstudiante.Location = new Point(211, 168);
-            btnEliminarEstudiante.Name = "btnEliminarEstudiante";
-            btnEliminarEstudiante.Size = new Size(145, 29);
-            btnEliminarEstudiante.TabIndex = 8;
-            btnEliminarEstudiante.Text = "Eliminar Estudiante";
-            btnEliminarEstudiante.UseVisualStyleBackColor = true;
-            btnEliminarEstudiante.Click += btnEliminarEstudiante_Click;
-            // 
-            // txtCurso
-            // 
-            txtCurso.Location = new Point(98, 123);
-            txtCurso.Name = "txtCurso";
-            txtCurso.Size = new Size(230, 27);
-            txtCurso.TabIndex = 5;
-            // 
-            // lblCurso
-            // 
-            lblCurso.AutoSize = true;
-            lblCurso.Location = new Point(6, 123);
-            lblCurso.Name = "lblCurso";
-            lblCurso.Size = new Size(55, 20);
-            lblCurso.TabIndex = 4;
-            lblCurso.Text = "Cursos:";
-            // 
-            // txtNombre
-            // 
-            txtNombre.Location = new Point(98, 77);
-            txtNombre.Name = "txtNombre";
-            txtNombre.Size = new Size(230, 27);
-            txtNombre.TabIndex = 3;
-            // 
-            // lblNombre
-            // 
-            lblNombre.AutoSize = true;
-            lblNombre.Location = new Point(6, 77);
-            lblNombre.Name = "lblNombre";
-            lblNombre.Size = new Size(67, 20);
-            lblNombre.TabIndex = 2;
-            lblNombre.Text = "Nombre:";
-            // 
-            // txtMatricula
-            // 
-            txtMatricula.Location = new Point(98, 36);
-            txtMatricula.Name = "txtMatricula";
-            txtMatricula.Size = new Size(230, 27);
-            txtMatricula.TabIndex = 1;
-            // 
-            // lblMatricula
-            // 
-            lblMatricula.AutoSize = true;
-            lblMatricula.Location = new Point(6, 39);
-            lblMatricula.Name = "lblMatricula";
-            lblMatricula.Size = new Size(74, 20);
-            lblMatricula.TabIndex = 0;
-            lblMatricula.Text = "Matricula:";
-            // 
             // lblResumen
             // 
             lblResumen.AutoSize = true;
-            lblResumen.Location = new Point(408, 591);
+            lblResumen.Location = new Point(59, 734);
             lblResumen.Name = "lblResumen";
             lblResumen.Size = new Size(50, 20);
             lblResumen.TabIndex = 8;
@@ -423,13 +315,11 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.InactiveCaption;
-            ClientSize = new Size(1155, 708);
+            ClientSize = new Size(1224, 789);
             Controls.Add(lblResumen);
-            Controls.Add(grpAgregarEstudiante);
+            Controls.Add(dgvPrestamos);
             Controls.Add(grpAgregarLibro);
             Controls.Add(btnReporte);
-            Controls.Add(dgvPrestamos);
-            Controls.Add(btnEstudiantes);
             Controls.Add(grpAvisos);
             Controls.Add(grpOperaciones);
             Name = "Form1";
@@ -441,8 +331,6 @@
             grpAvisos.ResumeLayout(false);
             grpAgregarLibro.ResumeLayout(false);
             grpAgregarLibro.PerformLayout();
-            grpAgregarEstudiante.ResumeLayout(false);
-            grpAgregarEstudiante.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -451,8 +339,8 @@
 
         private GroupBox grpOperaciones;
         private Label lblMateriales;
-        private ComboBox cmbEstudiantes;
-        private Label lblEstudiantes;
+        private TextBox txtPrestatario;
+        private Label lblPrestatario;
         private DateTimePicker dtpFecha;
         private ComboBox cmbMateriales;
         private Button btnDevolver;
@@ -461,10 +349,8 @@
         private DataGridView dgvPrestamos;
         private GroupBox grpAvisos;
         private ListBox lstAvisos;
-        private Button btnEstudiantes;
         private Button btnReporte;
         private Button btnAgregarMaterial;
-        private Button btnAgregarEstudiante;
         private GroupBox grpAgregarLibro;
         private Label lblTitulo;
         private TextBox txtCodigo;
@@ -476,15 +362,7 @@
         private TextBox txtTitulo;
         private Label lblEjemplares;
         private DomainUpDown numEjemplares;
-        private GroupBox grpAgregarEstudiante;
-        private Label lblNombre;
-        private TextBox txtMatricula;
-        private Label lblMatricula;
-        private TextBox txtCurso;
-        private Label lblCurso;
-        private TextBox txtNombre;
         private Button btnEliminarMaterial;
         private Label lblResumen;
-        private Button btnEliminarEstudiante;
     }
 }

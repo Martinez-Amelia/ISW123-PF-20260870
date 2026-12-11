@@ -2,18 +2,21 @@
 
 namespace BibliotecaEscolar
 {
+    // Contrato para elementos de la biblioteca que admiten préstamos
     public interface IPrestable
     {
         bool HayDisponibles();
         ReglaPrestamo ObtenerRegla();
     }
 
+    // Clase base abstracta para cualquier material bibliográfico
     public abstract class Material : IPrestable
     {
         private string _codigo = "";
         private string _titulo = "";
         private int _disponibles;
 
+        // Identificador único normalizado en mayúsculas
         [Columna("Código", 10)]
         public string Codigo
         {
@@ -26,6 +29,7 @@ namespace BibliotecaEscolar
             }
         }
 
+        // Título principal del material
         [Columna("Título", 26)]
         public string Titulo
         {
@@ -38,9 +42,11 @@ namespace BibliotecaEscolar
             }
         }
 
+        // Categoría temática del material
         [Columna("Categoría", 14)]
-        public string Categoria { get; set; }
+        public string Categoria { get; set; } = "";
 
+        // Cantidad de copias disponibles; actualiza el estado automáticamente
         [Columna("Disp.", 8)]
         public int Disponibles
         {
@@ -69,10 +75,12 @@ namespace BibliotecaEscolar
         public int EjemplaresTotales { get; internal set; }
         public string? Autor { get; internal set; }
 
+        // Define días permitidos y tarifa de multa diaria según el tipo de material
         public abstract ReglaPrestamo ObtenerRegla();
 
         public bool HayDisponibles() => Estado == EstadoMaterial.Disponible && Disponibles > 0;
 
+        // Descuenta una copia disponible o lanza excepción si no hay stock
         public void PrestarUno()
         {
             if (!HayDisponibles())
@@ -80,11 +88,13 @@ namespace BibliotecaEscolar
             Disponibles--;
         }
 
+        // Reincorpora una copia al inventario disponible
         public void DevolverUno() => Disponibles++;
 
         public override string ToString() => $"{Codigo} - {Titulo} ({Tipo}) [{Disponibles} disp.]";
     }
 
+    // Material tipo libro: 7 días de préstamo y RD$50 por día de retraso
     public class Libro : Material
     {
         public Libro(string codigo, string titulo, string autor, string categoria, int disponibles)
@@ -97,6 +107,7 @@ namespace BibliotecaEscolar
         public override ReglaPrestamo ObtenerRegla() => new ReglaPrestamo(Dias: 7, MultaPorDia: 50m);
     }
 
+    // Material tipo revista: 3 días de préstamo y RD$75 por día de retraso
     public class Revista : Material
     {
         public int Edicion { get; set; }

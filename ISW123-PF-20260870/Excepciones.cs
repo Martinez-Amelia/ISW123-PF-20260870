@@ -11,9 +11,4 @@ namespace BibliotecaEscolar
     {
         public LimitePrestamosException(string mensaje) : base(mensaje) { }
     }
-
-    public class EstudianteConMoraException : Exception
-    {
-        public EstudianteConMoraException(string mensaje) : base(mensaje) { }
-    }
 }

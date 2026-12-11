@@ -11,7 +11,7 @@ namespace BibliotecaEscolar
         private readonly Biblioteca _biblioteca = new Biblioteca();
         private readonly ReporteService _reporteService = new ReporteService();
         private string _nombre = string.Empty;
-        
+
 
         public Form1()
         {
@@ -249,7 +249,7 @@ namespace BibliotecaEscolar
             RefrescarPantalla();
         }
 
-             private static bool EsTextoSinNumeros(string? texto)
+        private static bool EsTextoSinNumeros(string? texto)
         {
             if (string.IsNullOrWhiteSpace(texto))
                 return false;
@@ -264,7 +264,7 @@ namespace BibliotecaEscolar
             }
 
             return tieneLetra;
-             }
+        }
 
         private void btnAgregarMaterial_Click(object? sender, EventArgs e)
         {
@@ -416,5 +416,7 @@ namespace BibliotecaEscolar
         {
             throw new NotImplementedException();
         }
+
+       
     }
 }

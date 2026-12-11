@@ -81,7 +81,7 @@
             // 
             // btnDevolver
             // 
-            btnDevolver.Location = new Point(999, 94);
+            btnDevolver.Location = new Point(965, 94);
             btnDevolver.Name = "btnDevolver";
             btnDevolver.Size = new Size(94, 29);
             btnDevolver.TabIndex = 5;
@@ -124,7 +124,7 @@
             // 
             // btnPrestar
             // 
-            btnPrestar.Location = new Point(870, 94);
+            btnPrestar.Location = new Point(807, 94);
             btnPrestar.Name = "btnPrestar";
             btnPrestar.Size = new Size(94, 29);
             btnPrestar.TabIndex = 4;
@@ -433,7 +433,7 @@
             Controls.Add(grpAvisos);
             Controls.Add(grpOperaciones);
             Name = "Form1";
-            Text = "Form1";
+            Text = "Biblioteca Escolar";
             TransparencyKey = SystemColors.ActiveCaption;
             grpOperaciones.ResumeLayout(false);
             grpOperaciones.PerformLayout();
